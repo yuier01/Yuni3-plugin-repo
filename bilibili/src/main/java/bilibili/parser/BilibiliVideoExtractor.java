@@ -27,13 +27,14 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>普通文本中的 BV 号，例如 {@code BV1xx411c7mD}；</li>
  *   <li>文本中的 B 站视频链接，例如 {@code https://www.bilibili.com/video/BV...}；</li>
- *   <li>文本中的 b23.tv 短链接，例如 {@code https://b23.tv/me5NG2c}；</li>
+ *   <li>文本中的 b23.tv / bili2233.cn 短链接，例如 {@code https://b23.tv/me5NG2c}；</li>
  *   <li>QQ 分享卡片。卡片以 json 消息段上报，真实链接通常藏在
  *       {@code message.data.data} 反序列化后的 {@code meta.detail_1.qqdocurl} 中。</li>
  * </ul>
  *
  * <p>本类只做识别与提取，不会访问网络。短链接会被原样保留，交由后续逻辑决定
- * 是否解析跳转。</p>
+ * 是否解析跳转。{@code bili2233.cn} 是 {@code b23.tv} 的等价短链域名，提取时
+ * 统一归一化为 {@code b23.tv}，便于后续接口解析。</p>
  */
 public final class BilibiliVideoExtractor {
 
@@ -55,9 +56,9 @@ public final class BilibiliVideoExtractor {
             "(?i)https?://(?:www\\.|m\\.|t\\.)?bilibili\\.com/video/"
                     + "[Bb][Vv]1[" + BV_ID_ALPHABET + "]{9}(?:[/?#][^\\s\"'<>]*)?");
 
-    /** b23.tv 短链接；允许省略协议，也允许 www 前缀。 */
-    private static final Pattern B23_SHORT_URL_PATTERN = Pattern.compile(
-            "(?i)(?<![0-9A-Za-z])(?:https?://)?(?:www\\.)?b23\\.tv/"
+    /** b23.tv / bili2233.cn 短链接；允许省略协议，也允许 www 前缀。 */
+    private static final Pattern SHORT_URL_PATTERN = Pattern.compile(
+            "(?i)(?<![0-9A-Za-z])(?:https?://)?(?:www\\.)?(?:b23\\.tv|bili2233\\.cn)/"
                     + "[0-9A-Za-z]+(?:[/?#][^\\s\"'<>]*)?");
 
     /** URL 中的分 P 参数。 */
@@ -131,8 +132,8 @@ public final class BilibiliVideoExtractor {
     /**
      * 从一段文本中提取 B 站视频入口。
      *
-     * <p>识别顺序为：完整的 B 站视频链接 → 独立 BV 号 → b23.tv 短链接。
-     * 完整链接优先是为了拿到链接中可能存在的 {@code p} 参数。</p>
+     * <p>识别顺序为：完整的 B 站视频链接 → 独立 BV 号 → b23.tv / bili2233.cn
+     * 短链接。完整链接优先是为了拿到链接中可能存在的 {@code p} 参数。</p>
      *
      * @param text 待扫描文本；可以为 {@code null}
      * @return 提取到的视频入口；未识别时为空
@@ -160,9 +161,10 @@ public final class BilibiliVideoExtractor {
                     normalizeBvId(bvIdMatcher.group()), pageOf(normalized)));
         }
 
-        Matcher shortUrlMatcher = B23_SHORT_URL_PATTERN.matcher(normalized);
+        Matcher shortUrlMatcher = SHORT_URL_PATTERN.matcher(normalized);
         if (shortUrlMatcher.find()) {
-            String shortUrl = ensureHttpScheme(trimTrailingPunctuation(shortUrlMatcher.group()));
+            String shortUrl = normalizeShortUrl(
+                    trimTrailingPunctuation(shortUrlMatcher.group()));
             return Optional.of(BilibiliVideoTarget.ofShortUrl(shortUrl, pageOf(shortUrl)));
         }
 
@@ -352,6 +354,21 @@ public final class BilibiliVideoExtractor {
             return url;
         }
         return "https://" + url;
+    }
+
+    /**
+     * 把 {@code bili2233.cn} 归一化为等价的 {@code b23.tv}。
+     *
+     * <p>两个域名共用同一套短链 code；第三方解析服务目前只接受 b23.tv，
+     * 因此在提取阶段统一域名，避免后续解析失败。</p>
+     *
+     * @param url 短链接
+     * @return 归一化后的短链接
+     */
+    private static String normalizeShortUrl(String url) {
+        String withScheme = ensureHttpScheme(url);
+        return withScheme.replaceFirst(
+                "(?i)^(https?://)(?:www\\.)?bili2233\\.cn/", "$1b23.tv/");
     }
 
     /**

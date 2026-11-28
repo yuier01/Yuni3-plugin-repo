@@ -69,6 +69,23 @@ class BilibiliApiClientTest {
     }
 
     @Test
+    void normalizesBili2233AliasBeforeUrlParsing() {
+        StubHttp http = new StubHttp();
+        http.enqueue(PARSE_VIDEO_RESPONSE);
+        http.enqueue(VIDEO_INFO_RESPONSE);
+        BilibiliApiClient client = new BilibiliApiClient(
+                http, LoggerFactory.getLogger(BilibiliApiClientTest.class));
+
+        BilibiliVideoInfo info = client.fetchVideoInfo(
+                BilibiliVideoTarget.ofShortUrl("https://bili2233.cn/8uttnGs", 1));
+
+        assertEquals("BV1xx411c7mD", info.bvId());
+        assertEquals(List.of(
+                new ParseUrlRequest("https://b23.tv/8uttnGs"),
+                new GetVideoInfoRequest("BV1xx411c7mD")), http.bodies());
+    }
+
+    @Test
     void skipsUrlParsingForDirectBvId() {
         StubHttp http = new StubHttp();
         http.enqueue(VIDEO_INFO_RESPONSE);

@@ -5,11 +5,11 @@ import java.util.Objects;
 /**
  * 从聊天消息中提取到的 B 站视频入口。
  *
- * <p>消息里可能直接给出了 BV 号，也可能只给出了 b23.tv 短链接。本对象只描述
- * 「提取到了什么」，不负责短链接跳转，也不负责查询视频详情。</p>
+ * <p>消息里可能直接给出了 BV 号，也可能只给出了 b23.tv / bili2233.cn 短链接。
+ * 本对象只描述「提取到了什么」，不负责短链接跳转，也不负责查询视频详情。</p>
  *
  * @param bvId     BV 号（形如 {@code BV1xx411c7mD}）；短链接入口时为 {@code null}
- * @param shortUrl 完整的 b23.tv 短链接；BV 号入口时为 {@code null}
+ * @param shortUrl 完整短链接；bili2233.cn 会在提取时归一化为 b23.tv
  * @param page     分 P 序号，从 1 开始
  */
 public record BilibiliVideoTarget(String bvId, String shortUrl, int page) {
@@ -42,7 +42,7 @@ public record BilibiliVideoTarget(String bvId, String shortUrl, int page) {
     /**
      * 创建一个短链接入口。
      *
-     * @param shortUrl 带 http(s) 协议的 b23.tv 短链接
+     * @param shortUrl 带 http(s) 协议的短链接（b23.tv 或已归一化的 bili2233.cn）
      * @param page     分 P 序号
      * @return 视频入口
      */

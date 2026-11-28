@@ -140,14 +140,36 @@ class BilibiliVideoExtractorTest {
     }
 
     @Test
+    void extractsBili2233ShortUrlAndNormalizesToB23() {
+        BilibiliVideoTarget target = BilibiliVideoExtractor
+                .extractFromText("https://bili2233.cn/8uttnGs")
+                .orElseThrow();
+
+        assertEquals("https://b23.tv/8uttnGs", target.shortUrl());
+    }
+
+    @Test
+    void extractsBili2233FromShareCardJson() {
+        String json = "{\"meta\":{\"detail_1\":{"
+                + "\"qqdocurl\":\"https:\\/\\/bili2233.cn\\/8uttnGs\"}}}";
+        MessageChain chain = new MessageChain(jsonSegment(json));
+
+        BilibiliVideoTarget target = BilibiliVideoExtractor.extract(chain).orElseThrow();
+
+        assertEquals("https://b23.tv/8uttnGs", target.shortUrl());
+    }
+
+    @Test
     void ignoresUnrelatedLinks() {
         assertTrue(BilibiliVideoExtractor.extractFromText(
                 "https://example.com/video/12345").isEmpty());
     }
 
     private static JsonSegment shareCardSegment() throws IOException {
-        String json = readResource("/bilibili-share-card.json");
+        return jsonSegment(readResource("/bilibili-share-card.json"));
+    }
 
+    private static JsonSegment jsonSegment(String json) {
         JsonData data = new JsonData();
         data.setData(json);
 

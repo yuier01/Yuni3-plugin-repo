@@ -80,7 +80,10 @@ public final class BilibiliApiClient {
     }
 
     /**
-     * 把 b23.tv 短链接解析为 BV 号。
+     * 把短链接解析为 BV 号。
+     *
+     * <p>{@code bili2233.cn} 与 {@code b23.tv} 共用短链 code，但当前解析服务
+     * 只接受后者，因此这里再做一次域名归一化。</p>
      *
      * @param shortUrl 短链接
      * @return BV 号
@@ -88,7 +91,7 @@ public final class BilibiliApiClient {
      */
     private String resolveBvId(String shortUrl) {
         ParseUrlResponse response = http.post(BASE_URL + PATH_PARSE_URL)
-                .jsonBody(new ParseUrlRequest(shortUrl))
+                .jsonBody(new ParseUrlRequest(normalizeShortUrl(shortUrl)))
                 .execute(ParseUrlResponse.class);
 
         ensureSuccess(response, "解析短链接");
@@ -197,6 +200,20 @@ public final class BilibiliApiClient {
             }
         }
         return Math.max(duration, 0);
+    }
+
+    /**
+     * 归一化短链域名。
+     *
+     * @param shortUrl 短链接
+     * @return 解析服务支持的 b23.tv 链接
+     */
+    private static String normalizeShortUrl(String shortUrl) {
+        if (shortUrl == null) {
+            return null;
+        }
+        return shortUrl.replaceFirst(
+                "(?i)^(https?://)(?:www\\.)?bili2233\\.cn/", "$1b23.tv/");
     }
 
     /**
