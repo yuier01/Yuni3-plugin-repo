@@ -1,6 +1,9 @@
 package maimai;
 
 import com.yuier.yuni.core.bot.JsonCodec;
+import com.yuier.yuni.core.bot.YuniBot;
+
+import java.util.List;
 import com.yuier.yuni.plugin.api.YuniContext;
 import com.yuier.yuni.plugin.api.YuniPlugin;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +28,12 @@ public class MaiMai implements YuniPlugin {
 
     /** 配置文件名（相对插件资源目录）。 */
     private static final String CONFIG_FILE = "maimai_config.json";
+
+    @Override
+    public List<Class<?>> declareRequiredServices() {
+        // 机器人由适配器代际动态发布；无适配器时停在等待依赖，不直接启动失败。
+        return List.of(YuniBot.class);
+    }
 
 
     @Override
