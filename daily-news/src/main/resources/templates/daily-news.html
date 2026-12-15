@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日早报</title>
+    <style>
+        :root {
+            --ink: #1f2937;
+            --muted: #7b8a9c;
+            --accent: #e8590c;
+            --accent-soft: #fff1e6;
+            --line: #edf1f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #e8edf3;
+            color: var(--ink);
+            font-family: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC",
+                "Microsoft YaHei", "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #daily-news-card {
+            width: 820px;
+            margin: 0 auto;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 48px 52px 40px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #13243a 0%, #1f405d 55%, #2d667d 100%);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: -190px;
+            right: -130px;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 178, 107, 0.42) 0%, rgba(255, 178, 107, 0) 68%);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: 80px;
+            bottom: -170px;
+            width: 260px;
+            height: 260px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 50%;
+        }
+
+        .hero-top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #bcd3e6;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .brand-mark {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ffb26b;
+            box-shadow: 0 0 0 5px rgba(255, 178, 107, 0.18);
+        }
+
+        .hero-date {
+            position: relative;
+            z-index: 1;
+            margin-top: 34px;
+            font-size: 46px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: 1px;
+        }
+
+        .hero-sub {
+            position: relative;
+            z-index: 1;
+            margin-top: 12px;
+            color: #a9c6dc;
+            font-size: 16px;
+            letter-spacing: 2px;
+        }
+
+        .hero-headline {
+            position: relative;
+            z-index: 1;
+            margin-top: 24px;
+            padding-left: 16px;
+            border-left: 4px solid #ffb26b;
+            color: #ffe5cd;
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .news-section {
+            padding: 40px 52px 14px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            margin: 0;
+            color: #17263b;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 20px;
+            margin-right: 12px;
+            border-radius: 3px;
+            background-color: var(--accent);
+            vertical-align: -3px;
+        }
+
+        .section-count {
+            color: var(--muted);
+            font-size: 15px;
+            letter-spacing: 1px;
+        }
+
+        .news-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .news-item {
+            display: flex;
+            gap: 14px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .news-item:last-child {
+            border-bottom: none;
+        }
+
+        .news-dot {
+            flex: none;
+            width: 7px;
+            height: 7px;
+            margin-top: 13px;
+            border-radius: 50%;
+            background-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+
+        .news-text {
+            flex: 1;
+            margin: 0;
+            color: #263445;
+            font-size: 20px;
+            line-height: 1.72;
+            word-break: break-word;
+        }
+
+        .quote-section {
+            padding: 12px 52px 30px;
+        }
+
+        .quote-card {
+            padding: 24px 28px;
+            border: 1px solid #ffe1c6;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #fff7ef 0%, #fffbf7 100%);
+        }
+
+        .quote-label {
+            margin-bottom: 10px;
+            color: #c05621;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 4px;
+        }
+
+        .quote-text {
+            margin: 0;
+            color: #5b3a1d;
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 52px 32px;
+            color: #8b98a9;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+<main id="daily-news-card">
+    <header class="hero">
+        <div class="hero-top">
+            <div class="brand"><span class="brand-mark"></span><span>每日早报</span></div>
+            <div>DAILY BRIEFING</div>
+        </div>
+        <div class="hero-date" th:text="${date}">2026年12月15日 星期二</div>
+        <div class="hero-sub">每天一分钟，读懂世界</div>
+        <div class="hero-headline" th:if="${!#strings.isEmpty(headTitle)}" th:text="${headTitle}">今日签语</div>
+    </header>
+
+    <section class="news-section">
+        <div class="section-head">
+            <h2 class="section-title">今日要闻</h2>
+            <span class="section-count" th:text="${'共 ' + #lists.size(news) + ' 条'}">共 15 条</span>
+        </div>
+        <ol class="news-list">
+            <li class="news-item" th:each="item : ${news}">
+                <span class="news-dot"></span>
+                <p class="news-text" th:text="${item}">新闻内容</p>
+            </li>
+        </ol>
+    </section>
+
+    <section class="quote-section" th:if="${!#strings.isEmpty(weiyu)}">
+        <div class="quote-card">
+            <div class="quote-label">每日微语</div>
+            <p class="quote-text" th:text="${weiyu}">微语内容</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>数据来源 · ALAPI 每日早报</span>
+        <span>每日早报</span>
+    </footer>
+</main>
+</body>
+</html>

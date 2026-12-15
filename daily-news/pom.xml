@@ -26,6 +26,11 @@
             <version>0.1.0</version>
         </dependency>
 
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
 
     </dependencies>
 
@@ -100,6 +105,10 @@
                             <resources>
                                 <resource>
                                     <directory>src/main/resources</directory> <!-- 源目录 -->
+                                    <excludes>
+                                        <!-- 示例配置只供仓库内参考，不复制到插件运行目录 -->
+                                        <exclude>daily_news_config_example.json</exclude>
+                                    </excludes>
                                 </resource>
                             </resources>
                             <!-- 关闭 Maven 属性过滤 -->

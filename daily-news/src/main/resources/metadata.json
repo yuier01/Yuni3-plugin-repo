@@ -3,7 +3,8 @@
     "DailyNews": {
       "description": "每天定时发送早报",
       "tips": [
-        "每天 08:30 向已启用本插件的群发送当日早报图片"
+        "每天 08:30 向已启用本插件的群发送当日早报图片",
+        "需在插件目录的 daily_news_config.json 中配置 token（与 strategy 同一配置文件），或设置环境变量 ALAPI_TOKEN"
       ],
       "name": "每日早报",
       "author": "Yuier me@yuier.com",

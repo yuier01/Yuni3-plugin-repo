@@ -1,0 +1,4 @@
+{
+  "strategy": "blacklist",
+  "token": "把这里替换为在 https://www.alapi.cn/dashboard/data/token 创建的 ALAPI Token；再复制本文件为 daily_news_config.json"
+}

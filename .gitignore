@@ -8,3 +8,4 @@ target/
 ########################
 
 steam/src/main/resources/steam_api_key.json
+daily-news/src/main/resources/daily_news_config.json
