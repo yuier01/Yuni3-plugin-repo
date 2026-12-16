@@ -16,6 +16,7 @@
     <version>0.1.0</version>
     <name>example</name>
     <description>yuni-example</description>
+    <!-- 随 Yuni3 模块坐标调整后验证插件构建链路。 -->
 
     <dependencies>
 
