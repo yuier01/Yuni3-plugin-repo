@@ -91,9 +91,9 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/yuier01/Yuni3.git /tmp/yuni3
           cd /tmp/yuni3
-          mvn install -f yuni-dependency/pom.xml -q
+          mvn install -f dependency/pom.xml -q
           mvn install -N -q
-          mvn install -pl yuni-plugin -am -DskipTests -q
+          mvn install -pl plugin -am -DskipTests -q
 
       - name: Build ${{ matrix.module }}
         run: |

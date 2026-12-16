@@ -22,7 +22,7 @@
         <!-- 引入其他子模块 -->
         <dependency>
             <groupId>com.yuier.yuni</groupId>
-            <artifactId>yuni-plugin</artifactId>
+            <artifactId>plugin</artifactId>
             <version>0.1.0</version>
         </dependency>
 
