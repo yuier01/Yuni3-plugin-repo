@@ -75,6 +75,7 @@ jobs:
     permissions:
       contents: write
     strategy:
+      fail-fast: false
       matrix:
         module: ${{ fromJSON(needs.detect.outputs.modules) }}
     steps:
@@ -89,11 +90,21 @@ jobs:
 
       - name: Install Yuni3 dependencies
         run: |
-          git clone --depth 1 https://github.com/yuier01/Yuni3.git /tmp/yuni3
-          cd /tmp/yuni3
-          mvn install -f dependency/pom.xml -q
-          mvn install -N -q
-          mvn install -pl plugin -am -DskipTests -q
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            rm -rf /tmp/yuni3
+            if git clone --depth 1 https://github.com/yuier01/Yuni3.git /tmp/yuni3 \
+              && cd /tmp/yuni3 \
+              && mvn -B -ntp install -f dependency/pom.xml -q \
+              && mvn -B -ntp install -N -q \
+              && mvn -B -ntp install -pl plugin -am -DskipTests -q; then
+              exit 0
+            fi
+            cd "$GITHUB_WORKSPACE"
+            echo "Yuni3 dependency install failed (attempt $attempt); retrying..."
+            sleep $((attempt * 10))
+          done
+          exit 1
 
       - name: Build ${{ matrix.module }}
         run: |
